@@ -59,11 +59,12 @@ pkg_name_from_url() {
 # Extract language code from an i18n package name
 lang_from_pkg() {
     case "$1" in
-        luci-i18n-vantage-theme-*)   printf '%s\n' "${1#luci-i18n-vantage-theme-}" ;;
-        luci-i18n-vantage-aps-*)     printf '%s\n' "${1#luci-i18n-vantage-aps-}" ;;
-        luci-i18n-vantage-traffic-*) printf '%s\n' "${1#luci-i18n-vantage-traffic-}" ;;
-        luci-i18n-vantage-*)         printf '%s\n' "${1#luci-i18n-vantage-}" ;;
-        *)                           return 1 ;;
+        luci-i18n-vantage-theme-*)     printf '%s\n' "${1#luci-i18n-vantage-theme-}" ;;
+        luci-i18n-vantage-aps-*)       printf '%s\n' "${1#luci-i18n-vantage-aps-}" ;;
+        luci-i18n-vantage-tailscale-*) printf '%s\n' "${1#luci-i18n-vantage-tailscale-}" ;;
+        luci-i18n-vantage-traffic-*)   printf '%s\n' "${1#luci-i18n-vantage-traffic-}" ;;
+        luci-i18n-vantage-*)           printf '%s\n' "${1#luci-i18n-vantage-}" ;;
+        *)                             return 1 ;;
     esac
 }
 
@@ -83,6 +84,7 @@ LANG_COUNT="$(wc -l < "$LANGS_FILE" | tr -d ' ')"
 INSTALLED_LANGS="$(apk info 2>/dev/null | sed -n \
     -e 's/^luci-i18n-vantage-theme-//p; t' \
     -e 's/^luci-i18n-vantage-aps-//p; t' \
+    -e 's/^luci-i18n-vantage-tailscale-//p; t' \
     -e 's/^luci-i18n-vantage-traffic-//p; t' \
     -e 's/^luci-i18n-vantage-//p' \
     | sort -u | tr '\n' ' ' | sed 's/ $//')"
@@ -173,7 +175,7 @@ while IFS= read -r url; do
     NEED=0
 
     case "$pkg" in
-        luci-theme-vantage|luci-app-vantage|luci-app-vantage-aps|luci-app-vantage-traffic)
+        luci-theme-vantage|luci-app-vantage|luci-app-vantage-aps|luci-app-vantage-tailscale|luci-app-vantage-traffic)
             NEED=1
             ;;
         luci-i18n-vantage-*)
@@ -209,7 +211,7 @@ apk add --allow-untrusted "$PKG_DIR"/*.apk
 rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache/
 
 echo ""
-echo "Done! Vantage (${VERSION:-latest}) installed/updated (theme + app + aps + traffic)."
+echo "Done! Vantage (${VERSION:-latest}) installed/updated (theme + app + aps + tailscale + traffic)."
 if [ -n "$SELECTED_LANGS" ]; then
     echo "Installed languages: $SELECTED_LANGS"
 fi
